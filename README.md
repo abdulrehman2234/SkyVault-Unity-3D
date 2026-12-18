@@ -34,7 +34,7 @@
 ## Technologies Used
 - **Game Engine:** Unity (`[Insert Your Unity Version, e.g., Unity 2022.3 LTS / Unity 6]`)
 - **Programming Language:** C#
-- **Core Unity Systems:** Rigidbody Physics, Colliders & Triggers, Animator Controller, UI Canvas / TextMeshPro, AudioManager, Scene Management, and `PlayerPrefs`
+- **Core Unity Systems:** Rigidbody Physics, Colliders & Triggers, Animator Controller, UI Canvas / TextMeshPro, AudioManager, Scene Management, and `PlayerPrefs`..
 - **Version Control:** Git & GitHub
 
 ---
