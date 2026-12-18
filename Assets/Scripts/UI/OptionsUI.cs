@@ -112,6 +112,11 @@ namespace StylizedPlatformer
             }
             RefreshQuality(buttons, settings.QualityPreset);
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // Resolution, fullscreen and vsync are controlled by the browser / player frame on the web.
+            RuntimeUI.Label(parent, "Display size and fullscreen follow\nyour browser window.\nUse the fullscreen button below the game.",
+                20, RuntimeUI.Muted, TextAnchor.MiddleCenter, new Vector2(x, y - 110f), new Vector2(380f, 110f));
+#else
             RuntimeUI.Label(parent, "Resolution", 26, RuntimeUI.TextColor, TextAnchor.MiddleLeft,
                 new Vector2(x - 130f, y - 80f), new Vector2(200f, 40f));
             var resLabel = RuntimeUI.Label(parent, SettingsManager.ResolutionLabel(settings.ResolutionIndex), 22, RuntimeUI.TextColor,
@@ -134,6 +139,7 @@ namespace StylizedPlatformer
             RuntimeUI.Label(parent, "VSync", 26, RuntimeUI.TextColor, TextAnchor.MiddleLeft,
                 new Vector2(x - 115f, y - 230f), new Vector2(240f, 40f));
             ToggleRow(parent, x, y - 230f, settings.VSync, settings.SetVSync);
+#endif
         }
 
         static void SliderRow(Transform parent, string label, float x, float y, float value, Action<float> onChange)

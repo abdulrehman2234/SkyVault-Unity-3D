@@ -40,7 +40,7 @@ namespace StylizedPlatformer
             menuPanel.rectTransform.anchoredPosition = new Vector2(70f, 0f);
 
             // title block (anchored to the left column)
-            var title = RuntimeUI.Label(root, "SKYLINE", 110, RuntimeUI.TextColor, TextAnchor.MiddleLeft,
+            var title = RuntimeUI.Label(root, "SKYVAULT", 104, RuntimeUI.TextColor, TextAnchor.MiddleLeft,
                 Vector2.zero, new Vector2(900f, 140f), true, "Title");
             PlaceLeft(title.rectTransform, new Vector2(112f, 330f), new Vector2(1000f, 140f));
 

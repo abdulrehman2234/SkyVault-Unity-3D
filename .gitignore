@@ -4,6 +4,12 @@
 /[Bb]uild/
 /[Bb]uilds/
 /[Ll]ogs/
+
+# Local player builds (not committed to main; WebGL is published to gh-pages)
+/Windows Build/
+/WebGL Build/
+/Web Build/
+
 /[Uu]ser[Ss]ettings/
 /[Mm]emoryCaptures/
 /[Rr]ecordings/

@@ -141,6 +141,11 @@ namespace StylizedPlatformer
 
         void ApplyDisplay()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // The canvas size follows the browser window; fullscreen is handled by the
+            // WebGL player's fullscreen button (it requires a user click).
+            return;
+#else
             Screen.fullScreen = Fullscreen;
             var list = DistinctResolutions();
             if (ResolutionIndex >= 0 && ResolutionIndex < list.Count)
@@ -148,6 +153,7 @@ namespace StylizedPlatformer
                 var res = list[ResolutionIndex];
                 Screen.SetResolution(res.width, res.height, Fullscreen);
             }
+#endif
         }
 
         public static string QualityName(int preset) => preset switch
