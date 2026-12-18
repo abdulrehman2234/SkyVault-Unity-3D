@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyVault | 3D Stylized Platformer</title>
+    <meta name="description" content="SkyVault - a 10-level 3D stylized platformer. Sprint, double-jump and slide through floating worlds.">
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="icon" type="image/png" href="TemplateData/favicon.png">
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <div id="unity-container" class="unity-desktop">
+      <div class="sv-stage">
+        <canvas id="unity-canvas" width=1280 height=720 tabindex="-1"></canvas>
+
+        <div id="unity-loading-bar">
+          <div class="sv-loading-inner">
+            <svg class="sv-emblem" viewBox="0 0 96 96" role="img" aria-label="SkyVault emblem">
+              <defs>
+                <linearGradient id="sv-gold" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffe9a8"/>
+                  <stop offset=".55" stop-color="#ffc733"/>
+                  <stop offset="1" stop-color="#f29a2e"/>
+                </linearGradient>
+                <linearGradient id="sv-cyan" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#9ff0ff"/>
+                  <stop offset="1" stop-color="#59e6ff"/>
+                </linearGradient>
+              </defs>
+              <rect x="8" y="12" width="80" height="72" rx="20" fill="rgba(8,19,38,.72)" stroke="url(#sv-gold)" stroke-width="4"/>
+              <circle cx="68" cy="30" r="7" fill="url(#sv-cyan)"/>
+              <path d="M18 66 L36 40 L48 54 L63 32 L80 66 Z" fill="url(#sv-gold)"/>
+              <path d="M18 66 H80" stroke="url(#sv-gold)" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <div class="sv-wordmark">SKYVAULT</div>
+            <div class="sv-tagline">A 3D Stylized Platformer &bull; 10 Levels</div>
+            <div class="sv-progress-wrap">
+              <div class="sv-progress"><div id="unity-progress-bar-full"></div></div>
+              <div class="sv-progress-meta">
+                <span id="unity-loading-status">Loading engine&hellip;</span>
+                <span id="unity-progress-text">0%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="sv-play-hint">Click the game to capture your mouse &middot; Esc to pause</div>
+        <div id="unity-warning"></div>
+      </div>
+
+      <div id="unity-footer">
+        <div class="sv-footer-left">
+          <span class="sv-badge">SKYVAULT</span>
+          <span class="sv-controls"><b>WASD</b> Move &middot; <b>Mouse</b> Look &middot; <b>Space</b> Jump / Double Jump &middot; <b>Shift</b> Sprint &middot; <b>Ctrl</b> Crouch / Slide &middot; <b>Esc</b> Pause</span>
+        </div>
+        <div class="sv-footer-right">
+          <span id="unity-build-title">SkyVault</span>
+          <button id="unity-fullscreen-button" type="button" title="Fullscreen" aria-label="Toggle fullscreen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+              <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+              <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+              <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      var container = document.querySelector("#unity-container");
+      var canvas = document.querySelector("#unity-canvas");
+      var loadingBar = document.querySelector("#unity-loading-bar");
+      var progressBarFull = document.querySelector("#unity-progress-bar-full");
+      var progressText = document.querySelector("#unity-progress-text");
+      var loadingStatus = document.querySelector("#unity-loading-status");
+      var fullscreenButton = document.querySelector("#unity-fullscreen-button");
+      var warningBanner = document.querySelector("#unity-warning");
+      var playHint = document.querySelector("#sv-play-hint");
+
+      // Shows a temporary message banner/ribbon for a few seconds, or
+      // a permanent error message on top of the canvas if type=='error'.
+      function unityShowBanner(msg, type) {
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      function svSetProgress(progress) {
+        var pct = Math.max(0, Math.min(1, progress));
+        progressBarFull.style.width = (100 * pct).toFixed(1) + '%';
+        progressText.textContent = Math.round(pct * 100) + '%';
+        var status = pct >= 1 ? 'Entering the vault\u2026'
+          : pct >= 0.85 ? 'Almost there\u2026'
+          : pct >= 0.25 ? 'Building the world\u2026'
+          : 'Loading engine\u2026';
+        if (loadingStatus.textContent !== status) loadingStatus.textContent = status;
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/WebGL.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/WebGL.data.unityweb",
+        frameworkUrl: buildUrl + "/WebGL.framework.js.unityweb",
+        codeUrl: buildUrl + "/WebGL.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "SkyVault",
+        productName: "SkyVault",
+        productVersion: "0.1.0",
+        showBanner: unityShowBanner,
+      };
+
+      var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      if (isMobile) {
+        // Mobile device style: fill the whole browser client area with the game canvas.
+        container.className = "unity-mobile";
+        canvas.className = "unity-mobile";
+      }
+
+      loadingBar.style.display = "flex";
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = function() {
+        createUnityInstance(canvas, config, function(progress) {
+          svSetProgress(progress);
+        }).then(function(unityInstance) {
+          window.unityInstance = unityInstance;
+          window.__skyvaultReady = true;
+          loadingBar.style.display = "none";
+
+          fullscreenButton.onclick = function() {
+            unityInstance.SetFullscreen(1);
+          };
+
+          if (!isMobile && playHint) {
+            playHint.classList.add("sv-visible");
+            var hintTimer = setTimeout(function() { playHint.classList.remove("sv-visible"); }, 7000);
+            var hideHint = function() {
+              clearTimeout(hintTimer);
+              playHint.classList.remove("sv-visible");
+            };
+            canvas.addEventListener("pointerdown", hideHint);
+            document.addEventListener("keydown", hideHint, { once: true });
+          }
+        }).catch(function(message) {
+          loadingStatus.textContent = "Unable to start the game";
+          unityShowBanner("SkyVault failed to load: " + message, "error");
+        });
+      };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
